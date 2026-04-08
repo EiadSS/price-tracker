@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PriceTracker.Api/PriceTracker.Api.csproj" />
+    <Project Path="src/PriceTracker.Application/PriceTracker.Application.csproj" />
+    <Project Path="src/PriceTracker.Domain/PriceTracker.Domain.csproj" />
+    <Project Path="src/PriceTracker.Infrastructure/PriceTracker.Infrastructure.csproj" />
+    <Project Path="src/PriceTracker.Worker/PriceTracker.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PriceTracker.IntegrationTests/PriceTracker.IntegrationTests.csproj" />
+    <Project Path="tests/PriceTracker.UnitTests/PriceTracker.UnitTests.csproj" />
+  </Folder>
+</Solution>
