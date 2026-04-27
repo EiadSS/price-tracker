@@ -33,6 +33,15 @@ public class MonitoringService : IMonitoringService
             return result;
         }
 
+        var userIds = watchlistItems
+            .Select(w => w.UserId)
+            .Distinct()
+            .ToList();
+
+        var preferenceMap = await _dbContext.NotificationPreferences
+            .Where(p => userIds.Contains(p.UserId))
+            .ToDictionaryAsync(p => p.UserId, cancellationToken);
+
         var distinctSources = watchlistItems
             .SelectMany(w => w.Product.Sources)
             .GroupBy(s => s.Id)
@@ -90,45 +99,45 @@ public class MonitoringService : IMonitoringService
 
         foreach (var watchlistItem in watchlistItems)
         {
+            var notificationPreference = preferenceMap.GetValueOrDefault(watchlistItem.UserId);
+
             foreach (var source in watchlistItem.Product.Sources)
             {
                 var state = sourceStates[source.Id];
 
                 if (watchlistItem.TargetPrice.HasValue &&
+                    IsPriceDropAlertEnabled(notificationPreference) &&
                     state.PreviousPrice.HasValue &&
                     state.PreviousPrice.Value > watchlistItem.TargetPrice.Value &&
                     state.CurrentPrice <= watchlistItem.TargetPrice.Value)
                 {
-                    _dbContext.Alerts.Add(new Alert
-                    {
-                        UserId = watchlistItem.UserId,
-                        WatchlistItemId = watchlistItem.Id,
-                        AlertType = AlertType.PriceTargetReached,
-                        Message = $"{watchlistItem.Product.Name} dropped to {state.CurrentPrice:F2} {state.Currency} at {state.StoreName}, which is at or below your target price of {watchlistItem.TargetPrice.Value:F2}.",
-                        TriggeredAt = now,
-                        IsRead = false,
-                        IsSent = false
-                    });
+                    var priceAlert = CreateAlertWithNotifications(
+                        watchlistItem.UserId,
+                        watchlistItem.Id,
+                        AlertType.PriceTargetReached,
+                        $"{watchlistItem.Product.Name} dropped to {state.CurrentPrice:F2} {state.Currency} at {state.StoreName}, which is at or below your target price of {watchlistItem.TargetPrice.Value:F2}.",
+                        now,
+                        notificationPreference);
 
+                    _dbContext.Alerts.Add(priceAlert);
                     result.AlertsCreated++;
                 }
 
                 if (watchlistItem.RestockAlertEnabled &&
+                    IsRestockAlertEnabled(notificationPreference) &&
                     state.PreviousInStock.HasValue &&
                     !state.PreviousInStock.Value &&
                     state.CurrentInStock)
                 {
-                    _dbContext.Alerts.Add(new Alert
-                    {
-                        UserId = watchlistItem.UserId,
-                        WatchlistItemId = watchlistItem.Id,
-                        AlertType = AlertType.Restocked,
-                        Message = $"{watchlistItem.Product.Name} is back in stock at {state.StoreName}.",
-                        TriggeredAt = now,
-                        IsRead = false,
-                        IsSent = false
-                    });
+                    var restockAlert = CreateAlertWithNotifications(
+                        watchlistItem.UserId,
+                        watchlistItem.Id,
+                        AlertType.Restocked,
+                        $"{watchlistItem.Product.Name} is back in stock at {state.StoreName}.",
+                        now,
+                        notificationPreference);
 
+                    _dbContext.Alerts.Add(restockAlert);
                     result.AlertsCreated++;
                 }
             }
@@ -143,6 +152,60 @@ public class MonitoringService : IMonitoringService
 
         return result;
     }
+
+    private static bool IsPriceDropAlertEnabled(NotificationPreference? preference)
+    {
+        return preference?.PriceDropAlertsEnabled ?? true;
+    }
+
+    private static bool IsRestockAlertEnabled(NotificationPreference? preference)
+    {
+        return preference?.RestockAlertsEnabled ?? true;
+    }
+
+    private Alert CreateAlertWithNotifications(
+    int userId,
+    int watchlistItemId,
+    AlertType alertType,
+    string message,
+    DateTimeOffset triggeredAt,
+    NotificationPreference? notificationPreference)
+{
+    var alert = new Alert
+    {
+        UserId = userId,
+        WatchlistItemId = watchlistItemId,
+        AlertType = alertType,
+        Message = message,
+        TriggeredAt = triggeredAt,
+        IsRead = false,
+        IsSent = false
+    };
+
+    if (notificationPreference?.InAppEnabled ?? true)
+    {
+        alert.Notifications.Add(new Notification
+        {
+            Channel = "InApp",
+            Status = "Sent",
+            SentAt = triggeredAt
+        });
+
+        alert.IsSent = true;
+    }
+
+    if (notificationPreference?.EmailEnabled ?? true)
+    {
+        alert.Notifications.Add(new Notification
+        {
+            Channel = "Email",
+            Status = "Queued",
+            SentAt = null
+        });
+    }
+
+    return alert;
+}
 
     private sealed class SourceState
     {

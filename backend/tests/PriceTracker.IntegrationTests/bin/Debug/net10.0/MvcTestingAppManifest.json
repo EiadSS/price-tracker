@@ -1,6 +1,0 @@
-{
-  "PriceTracker.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\Eiad\\Desktop\\Projects\\price-tracker\\backend\\src\\PriceTracker.Api",
-  "PriceTracker.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\Eiad\\Desktop\\Projects\\price-tracker\\backend\\src\\PriceTracker.Application",
-  "PriceTracker.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\Eiad\\Desktop\\Projects\\price-tracker\\backend\\src\\PriceTracker.Domain",
-  "PriceTracker.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\Users\\Eiad\\Desktop\\Projects\\price-tracker\\backend\\src\\PriceTracker.Infrastructure"
-}

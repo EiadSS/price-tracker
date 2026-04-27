@@ -62,6 +62,37 @@ namespace PriceTracker.Infrastructure.Data.Migrations
                     b.ToTable("Alerts");
                 });
 
+            modelBuilder.Entity("PriceTracker.Domain.Entities.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlertId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlertId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("PriceTracker.Domain.Entities.NotificationPreference", b =>
                 {
                     b.Property<int>("Id")
@@ -74,6 +105,12 @@ namespace PriceTracker.Infrastructure.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<bool>("InAppEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("PriceDropAlertsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("RestockAlertsEnabled")
                         .HasColumnType("boolean");
 
                     b.Property<int>("UserId")
@@ -303,6 +340,17 @@ namespace PriceTracker.Infrastructure.Data.Migrations
                     b.Navigation("WatchlistItem");
                 });
 
+            modelBuilder.Entity("PriceTracker.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("PriceTracker.Domain.Entities.Alert", "Alert")
+                        .WithMany("Notifications")
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Alert");
+                });
+
             modelBuilder.Entity("PriceTracker.Domain.Entities.NotificationPreference", b =>
                 {
                     b.HasOne("PriceTracker.Domain.Entities.User", "User")
@@ -364,6 +412,11 @@ namespace PriceTracker.Infrastructure.Data.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PriceTracker.Domain.Entities.Alert", b =>
+                {
+                    b.Navigation("Notifications");
                 });
 
             modelBuilder.Entity("PriceTracker.Domain.Entities.Product", b =>

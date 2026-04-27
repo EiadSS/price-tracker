@@ -4,6 +4,9 @@ import AlertsPage from "./pages/AlertsPage";
 import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RegisterPage from "./pages/RegisterPage";
+import ProductDetailsPage from "./pages/ProductDetailsPage";
+import SettingsPage from "./pages/SettingsPage";
+import NotificationsPage from "./pages/NotificationsPage";
 
 export default function App() {
   const navigate = useNavigate();
@@ -57,6 +60,32 @@ export default function App() {
                   Alerts
                 </NavLink>
 
+                <NavLink
+                  to="/settings"
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-2 text-sm font-medium ${
+                      isActive
+                        ? "bg-blue-600 text-white"
+                        : "bg-white/5 text-slate-300 hover:bg-white/10"
+                    }`
+                  }
+                >
+                  Settings
+                </NavLink>
+
+                <NavLink
+                  to="/notifications"
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-2 text-sm font-medium ${
+                      isActive
+                        ? "bg-blue-600 text-white"
+                        : "bg-white/5 text-slate-300 hover:bg-white/10"
+                    }`
+                  }
+                >
+                  Notifications
+                </NavLink>
+
                 <button
                   onClick={handleLogout}
                   className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-500"
@@ -100,6 +129,31 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/products/:id"
+            element={
+              <ProtectedRoute>
+                <ProductDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <NotificationsPage />
+              </ProtectedRoute>
+            }
+          />  
+
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Routes>

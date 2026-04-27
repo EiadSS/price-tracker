@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<WatchlistItem> WatchlistItems => Set<WatchlistItem>();
     public DbSet<PriceSnapshot> PriceSnapshots => Set<PriceSnapshot>();
     public DbSet<StockSnapshot> StockSnapshots => Set<StockSnapshot>();
+    public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Alert> Alerts => Set<Alert>();
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
 
@@ -121,5 +122,18 @@ public class AppDbContext : DbContext
 
             entity.HasIndex(x => x.UserId).IsUnique();
         });
+
+        modelBuilder.Entity<Notification>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Channel).IsRequired().HasMaxLength(50);
+            entity.Property(x => x.Status).IsRequired().HasMaxLength(50);
+
+            entity.HasOne(x => x.Alert)
+                .WithMany(x => x.Notifications)
+                .HasForeignKey(x => x.AlertId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+        
     }
 }

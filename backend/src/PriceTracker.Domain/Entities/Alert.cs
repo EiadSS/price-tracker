@@ -15,4 +15,5 @@ public class Alert
 
     public User User { get; set; } = null!;
     public WatchlistItem WatchlistItem { get; set; } = null!;
+    public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 }

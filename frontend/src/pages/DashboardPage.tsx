@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 type ProductSource = {
   id: number;
@@ -187,7 +188,9 @@ export default function DashboardPage() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
-        setActionMessage(errorData?.message ?? `Failed to update watchlist item (${response.status})`);
+        setActionMessage(
+          errorData?.message ?? `Failed to update watchlist item (${response.status})`
+        );
         return;
       }
 
@@ -425,9 +428,14 @@ export default function DashboardPage() {
                     <p className="text-xs uppercase tracking-wide text-blue-300">
                       {product.category}
                     </p>
-                    <h3 className="mt-1 text-lg font-semibold text-white">
+
+                    <Link
+                      to={`/products/${product.id}`}
+                      className="mt-1 block text-lg font-semibold text-white transition hover:text-blue-300"
+                    >
                       {product.name}
-                    </h3>
+                    </Link>
+
                     <p className="text-sm text-slate-400">{product.brand}</p>
                   </div>
 
@@ -476,6 +484,15 @@ export default function DashboardPage() {
                       Track
                     </button>
                   )}
+                </div>
+
+                <div className="mt-3">
+                  <Link
+                    to={`/products/${product.id}`}
+                    className="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+                  >
+                    View details
+                  </Link>
                 </div>
 
                 {!isTracked && isOpen && (

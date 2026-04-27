@@ -41,4 +41,29 @@ public class ProductsController : ControllerBase
 
         return Ok(products);
     }
+
+    [HttpGet("{id:int}/history")]
+    public async Task<IActionResult> GetProductHistory(int id)
+    {
+        var productExists = await _dbContext.Products.AnyAsync(p => p.Id == id);
+
+        if (!productExists)
+        {
+            return NotFound(new { message = "Product not found." });
+        }
+
+        var history = await _dbContext.PriceSnapshots
+            .Where(ps => ps.ProductSource.ProductId == id)
+            .OrderBy(ps => ps.CheckedAt)
+            .Select(ps => new
+            {
+                ps.Price,
+                ps.Currency,
+                ps.CheckedAt,
+                StoreName = ps.ProductSource.StoreName
+            })
+            .ToListAsync();
+
+        return Ok(history);
+    }
 }

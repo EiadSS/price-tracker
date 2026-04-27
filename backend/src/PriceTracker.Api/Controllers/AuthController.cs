@@ -50,7 +50,9 @@ public class AuthController : ControllerBase
             NotificationPreference = new NotificationPreference
             {
                 EmailEnabled = true,
-                InAppEnabled = true
+                InAppEnabled = true,
+                PriceDropAlertsEnabled = true,
+                RestockAlertsEnabled = true
             }
         };
 
